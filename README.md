@@ -23,6 +23,47 @@ No LangChain. No magic. Every line of the pipeline is readable Python you can mo
 
 ---
 
+## Before You Start
+
+### What you need
+
+| Requirement | Minimum | How to check |
+|---|---|---|
+| Python | 3.10+ | `python --version` |
+| pip | any | `pip --version` |
+| An LLM API key | Groq (free) | [console.groq.com](https://console.groq.com) |
+| An embedding API key | OpenAI **or** free local model | [platform.openai.com](https://platform.openai.com/api-keys) |
+
+**Don't have Python?** Download it from [python.org](https://python.org). Pick any version ≥ 3.10.
+
+### What is an API key?
+
+An API key is a password that lets your code talk to an AI service (like Groq or OpenAI). You get one by creating a free account on their website.
+
+- **Groq** — free, no credit card needed. Go to [console.groq.com](https://console.groq.com) → API Keys → Create. Looks like `gsk_abc123...`
+- **OpenAI** — needs a paid account for embeddings. Go to [platform.openai.com](https://platform.openai.com/api-keys) → Create new secret key. Looks like `sk-abc123...`
+- **No money?** Use `LocalEmbedder` instead of `OpenAIEmbedder` — runs on your own computer, completely free. See [Quick Start #3](#3-free-local-embeddings-no-api-key-for-embedding).
+
+### Set up your environment (recommended)
+
+```bash
+# Create a virtual environment so rag-kit doesn't conflict with other packages
+python -m venv venv
+
+# Activate it
+source venv/bin/activate        # Mac / Linux
+venv\Scripts\activate           # Windows
+
+# Install rag-kit with the providers you want
+pip install rag-kit[openai,groq]
+
+# Put your API keys in a .env file (never commit this to git)
+cp .env.example .env
+# Open .env and fill in your keys
+```
+
+---
+
 ## What is RAG?
 
 LLMs like GPT-4 and Llama3 are trained on public internet data up to a cutoff date. They know nothing about:
@@ -106,7 +147,11 @@ doc = load_url("https://docs.yourapp.com/api")
 
 ### Step 2: Chunking
 
-You can't feed an entire 200-page PDF into an LLM context window. And even if you could, it would be expensive and the LLM would lose focus.
+Every LLM has a **context window** — the maximum amount of text it can read at one time. Think of it like working memory: a human can hold a few paragraphs in their head while answering a question, but not an entire book.
+
+Most models allow 8,000–128,000 tokens (roughly 6,000–96,000 words). A 200-page PDF is ~100,000 words. Even if it fit, sending the entire document every time a user asks a question would be very slow and very expensive.
+
+Chunking solves this: instead of sending everything, you only send the 3–5 most relevant pieces.
 
 Chunking splits the document into small, overlapping pieces that can be retrieved and fed to the LLM individually.
 
@@ -550,6 +595,125 @@ Now that you understand RAG, the natural next steps:
 2. **Memory** — give your RAG system episodic memory (remember past conversations) and semantic memory (retrieve relevant facts from prior sessions). See [mem-store](https://github.com/iamadhitya1/mem-store).
 
 3. **Evals** — measure whether your RAG pipeline is actually answering correctly. See [eval-bench](https://github.com/iamadhitya1/eval-bench).
+
+---
+
+## Troubleshooting
+
+These are the errors every beginner hits. Fixes are here so you don't lose an hour to them.
+
+---
+
+### `ModuleNotFoundError: No module named 'ragkit'`
+
+You haven't installed the library yet, or your virtual environment isn't activated.
+
+```bash
+# Make sure your venv is active first
+source venv/bin/activate       # Mac/Linux
+venv\Scripts\activate          # Windows
+
+# Then install
+pip install rag-kit[openai,groq]
+```
+
+---
+
+### `ModuleNotFoundError: No module named 'openai'` (or `groq`, `supabase`, etc.)
+
+rag-kit has zero mandatory dependencies. You only get the extras you ask for.
+
+```bash
+pip install rag-kit[openai]     # for OpenAIEmbedder / OpenAIGenerator
+pip install rag-kit[groq]       # for GroqGenerator
+pip install rag-kit[supabase]   # for SupabaseStore
+pip install rag-kit[pdf]        # for load_pdf()
+pip install rag-kit[url]        # for load_url()
+pip install rag-kit[local]      # for LocalEmbedder
+pip install rag-kit[all]        # everything at once
+```
+
+---
+
+### `AuthenticationError` / `401 Unauthorized`
+
+Your API key is wrong or not set.
+
+```python
+# Bad — key hardcoded with a typo or expired key
+embedder = OpenAIEmbedder(api_key="sk-abc123WRONG")
+
+# Good — read from environment variable
+import os
+embedder = OpenAIEmbedder(api_key=os.environ["OPENAI_API_KEY"])
+```
+
+Double-check:
+1. You copied the full key (they're long — don't cut it off)
+2. The key is for the right service (OpenAI key ≠ Groq key)
+3. Your `.env` file is loaded before your script runs:
+   ```bash
+   export OPENAI_API_KEY=sk-...   # Mac/Linux — run this in your terminal first
+   set OPENAI_API_KEY=sk-...      # Windows CMD
+   $env:OPENAI_API_KEY="sk-..."   # Windows PowerShell
+   ```
+
+---
+
+### `SyntaxError` or `TypeError` on Python 3.9 or below
+
+rag-kit uses `list[str]` and `dict | None` type hints, which require Python 3.10+.
+
+```bash
+python --version   # must show 3.10, 3.11, 3.12, or 3.13
+
+# If you're on 3.9 or below, upgrade Python at python.org
+```
+
+---
+
+### `result.answer` is "I couldn't find relevant information"
+
+This means no chunks passed the similarity threshold. Three possible causes:
+
+**1. Your document wasn't ingested yet.**
+```python
+rag.ingest("your_file.pdf")   # do this before rag.query()
+result = rag.query("your question")
+```
+
+**2. The question phrasing is too different from the document language.**
+
+Try rephrasing. "What is the money-back guarantee?" retrieves better than "refund" if the document uses the phrase "money-back guarantee."
+
+**3. `min_score` is set too high.**
+```python
+# Default min_score is 0.0 — everything passes through
+# If you set it high (e.g. 0.8), lower it while debugging
+rag = RAGPipeline(..., min_score=0.0)
+```
+
+---
+
+### `SupabaseStore` not finding results after ingestion
+
+Make sure you ran the setup SQL first. Open your Supabase SQL editor and run:
+
+```python
+from ragkit.stores.supabase import SETUP_SQL
+print(SETUP_SQL)
+```
+
+Copy the output and paste it into Supabase → SQL Editor → Run. This creates the table, HNSW index, and `match_chunks` function that the store depends on.
+
+---
+
+### Still stuck?
+
+Open an issue at [github.com/iamadhitya1/rag-kit/issues](https://github.com/iamadhitya1/rag-kit/issues) with:
+1. Your Python version (`python --version`)
+2. The full error message (copy-paste, don't screenshot)
+3. The 5 lines of code that triggered it
 
 ---
 
