@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-kit"
+version = "0.1.0"
+description = "Production RAG pipelines without the abstraction tax"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "M Adhitya", email = "adhitya5119@gmail.com" }]
+keywords = ["rag", "retrieval-augmented-generation", "llm", "embeddings", "vector-search", "ai"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.10"
+dependencies = []  # zero mandatory deps — install what you need
+
+[project.optional-dependencies]
+openai    = ["openai>=1.0"]
+groq      = ["groq>=0.9"]
+anthropic = ["anthropic>=0.36"]
+supabase  = ["supabase>=2.0"]
+pdf       = ["pypdf>=4.0"]
+url       = ["httpx>=0.27", "beautifulsoup4>=4.12"]
+local     = ["sentence-transformers>=3.0"]
+all       = [
+    "openai>=1.0",
+    "groq>=0.9",
+    "anthropic>=0.36",
+    "supabase>=2.0",
+    "pypdf>=4.0",
+    "httpx>=0.27",
+    "beautifulsoup4>=4.12",
+    "sentence-transformers>=3.0",
+]
+dev = ["pytest>=8.0", "pytest-asyncio", "ruff"]
+
+[project.urls]
+Homepage   = "https://github.com/iamadhitya1/rag-kit"
+Repository = "https://github.com/iamadhitya1/rag-kit"
+Issues     = "https://github.com/iamadhitya1/rag-kit/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ragkit*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
