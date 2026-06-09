@@ -1,5 +1,10 @@
 # rag-kit
 
+[![PyPI version](https://badge.fury.io/py/ragkit-adhitya.svg)](https://pypi.org/project/ragkit-adhitya)
+[![Downloads](https://pepy.tech/badge/ragkit-adhitya)](https://pepy.tech/project/ragkit-adhitya)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+
 Production RAG pipelines without the abstraction tax.
 
 ```python
@@ -54,8 +59,8 @@ python -m venv venv
 source venv/bin/activate        # Mac / Linux
 venv\Scripts\activate           # Windows
 
-# Install rag-kit with the providers you want
-pip install rag-kit[openai,groq]
+# Install ragkit-adhitya with the providers you want
+pip install ragkit-adhitya[openai,groq]
 
 # Put your API keys in a .env file (never commit this to git)
 cp .env.example .env
@@ -358,18 +363,18 @@ The answer will cite `[1]`, `[2]`, etc. corresponding to the numbered chunks. Sh
 
 ```bash
 # Minimal (choose your providers):
-pip install rag-kit[groq]       # + Groq LLM
-pip install rag-kit[openai]     # + OpenAI embeddings + GPT
-pip install rag-kit[anthropic]  # + Claude
+pip install ragkit-adhitya[groq]       # + Groq LLM
+pip install ragkit-adhitya[openai]     # + OpenAI embeddings + GPT
+pip install ragkit-adhitya[anthropic]  # + Claude
 
 # Add-ons:
-pip install rag-kit[pdf]        # PDF loading
-pip install rag-kit[url]        # URL/webpage loading
-pip install rag-kit[supabase]   # Persistent vector store
-pip install rag-kit[local]      # Local embeddings (no API key)
+pip install ragkit-adhitya[pdf]        # PDF loading
+pip install ragkit-adhitya[url]        # URL/webpage loading
+pip install ragkit-adhitya[supabase]   # Persistent vector store
+pip install ragkit-adhitya[local]      # Local embeddings (no API key)
 
 # Everything:
-pip install rag-kit[all]
+pip install ragkit-adhitya[all]
 ```
 
 ---
